@@ -92,4 +92,4 @@ The app is a static site served by Cloudflare Workers static assets (no Worker s
 
 [BSD 2-Clause](LICENSE) © 2026 DAI Studio
 
-A test by Ted Patrick for commit signing.
+Another test by Ted Patrick for commit signing.
