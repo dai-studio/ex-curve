@@ -2,6 +2,15 @@
 import { mountCurve } from './embed';
 import { WebHost } from './host/web';
 
+// WebMCP origin trial (Chrome): the token for this origin comes from the build environment.
+const originTrial = import.meta.env.VITE_WEBMCP_ORIGIN_TRIAL as string | undefined;
+if (originTrial) {
+  const meta = document.createElement('meta');
+  meta.httpEquiv = 'origin-trial';
+  meta.content = originTrial;
+  document.head.append(meta);
+}
+
 const web = new WebHost();
 const target = document.getElementById('app')!;
 const restored = await web.restore();
@@ -12,6 +21,7 @@ const handle = mountCurve({
   svg: restored?.svg,
   displayName: restored?.name,
   welcome: !restored,
+  webmcp: true, // in-browser AI agents can use Curve (Settings › Allow AI agents)
   host: { kind: 'web', saveFile: web.saveFile, recentFiles: web.recentFiles },
   callbacks: {
     onOpen: web.open,

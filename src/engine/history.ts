@@ -6,7 +6,9 @@ export interface AttributePatchEntry { type: 'attr'; id: number; label: string; 
 /** Replace oldNode with newNode at a position; either may be null (insert / remove). */
 export interface Replacement { parent: Node; next: Node | null; oldNode: Element | null; newNode: Element | null }
 export interface ReplaceElementEntry { type: 'replace'; id: number; label: string; items: Replacement[] }
-export type HistoryEntry = AttributePatchEntry | ReplaceElementEntry;
+/** Several entries recorded inside one transaction, undone and redone as one step. */
+export interface BatchEntry { type: 'batch'; id: number; label: string; entries: HistoryEntry[] }
+export type HistoryEntry = AttributePatchEntry | ReplaceElementEntry | BatchEntry;
 export type MutateOp =
   | { type: 'remove'; el: Element }
   | { type: 'insert'; el: Element; parent: Node; before: Node | null };
@@ -36,13 +38,27 @@ function swap(parent: Node, next: Node | null, from: Element | null, to: Element
   else if (to) parent.insertBefore(to, next && next.parentNode === parent ? next : null);
 }
 
-type NewEntry = Omit<AttributePatchEntry, 'id'> | Omit<ReplaceElementEntry, 'id'>;
+type NewEntry = Omit<AttributePatchEntry, 'id'> | Omit<ReplaceElementEntry, 'id'> | Omit<BatchEntry, 'id'>;
+
+function undoEntry(e: HistoryEntry): void {
+  if (e.type === 'attr') for (const c of [...e.changes].reverse()) applyPatch(c.el, c.before);
+  else if (e.type === 'replace') for (const it of [...e.items].reverse()) swap(it.parent, it.next, it.newNode, it.oldNode);
+  else for (const sub of [...e.entries].reverse()) undoEntry(sub);
+}
+
+function redoEntry(e: HistoryEntry): void {
+  if (e.type === 'attr') for (const c of e.changes) applyPatch(c.el, c.after);
+  else if (e.type === 'replace') for (const it of e.items) swap(it.parent, it.next, it.oldNode, it.newNode);
+  else for (const sub of e.entries) redoEntry(sub);
+}
 
 let nextEntryId = 1;
 
 export class History {
   private undoStack: HistoryEntry[] = [];
   private redoStack: HistoryEntry[] = [];
+  /** Entries recorded by the open transaction (see transaction()). */
+  private pending: HistoryEntry[] | null = null;
   onChange: () => void = () => {};
 
   get canUndo() { return this.undoStack.length > 0; }
@@ -65,9 +81,33 @@ export class History {
 
   push(entry: NewEntry): void {
     const e = { ...entry, id: nextEntryId++ } as HistoryEntry;
+    if (this.pending) { this.pending.push(e); return; }
     this.undoStack.push(e);
     this.redoStack = [];
     this.onChange();
+  }
+
+  /**
+   * Run `fn` and record everything it pushes as ONE undo step labelled `label` (agent tool calls).
+   * If `fn` throws, its edits are rolled back and the error is rethrown. Nested calls join the
+   * outer transaction.
+   */
+  transaction<T>(label: string, fn: () => T): T {
+    if (this.pending) return fn();
+    const pending: HistoryEntry[] = (this.pending = []);
+    let result: T;
+    try {
+      result = fn();
+    } catch (err) {
+      this.pending = null;
+      for (const e of [...pending].reverse()) undoEntry(e);
+      if (pending.length) this.onChange();
+      throw err;
+    }
+    this.pending = null;
+    if (pending.length === 1) this.push({ ...pending[0], label } as NewEntry);
+    else if (pending.length > 1) this.push({ type: 'batch', label, entries: pending });
+    return result;
   }
 
   /** Perform and record element replacements (one undo step). */
@@ -99,8 +139,7 @@ export class History {
   undo(): HistoryEntry | undefined {
     const e = this.undoStack.pop();
     if (!e) return;
-    if (e.type === 'attr') for (const c of [...e.changes].reverse()) applyPatch(c.el, c.before);
-    else for (const it of [...e.items].reverse()) swap(it.parent, it.next, it.newNode, it.oldNode);
+    undoEntry(e);
     this.redoStack.push(e);
     this.onChange();
     return e;
@@ -109,8 +148,7 @@ export class History {
   redo(): HistoryEntry | undefined {
     const e = this.redoStack.pop();
     if (!e) return;
-    if (e.type === 'attr') for (const c of e.changes) applyPatch(c.el, c.after);
-    else for (const it of e.items) swap(it.parent, it.next, it.oldNode, it.newNode);
+    redoEntry(e);
     this.undoStack.push(e);
     this.onChange();
     return e;

@@ -1404,7 +1404,7 @@ export class Editor extends Emitter<EditorEvents> {
     return native ?? { transform: prependTranslate(el.getAttribute('transform'), d) };
   }
 
-  private moveBy(els: Element[], deltas: Vec[], label: string): void {
+  moveBy(els: Element[], deltas: Vec[], label: string): void {
     this.applyPatches(() => els.flatMap((el, i) => { const p = this.translatePatch(el, deltas[i]); return p ? [[el, p] as [Element, AttrPatch]] : []; }), label);
   }
 
@@ -1804,6 +1804,61 @@ export class Editor extends Emitter<EditorEvents> {
 
   applyAttr(el: Element, patch: AttrPatch, label: string): void {
     const g = new Gesture(); g.preview(el, patch); this.commit(g, label); this.render(); this.emit('change');
+  }
+
+  // ---------------------------------------------------------------- agent API (WebMCP)
+
+  /** Where new elements go: the document root, the entered group or the definition being edited. */
+  get insertionScope(): Element | null { return this.doc ? this.scopeElement() : null; }
+
+  /**
+   * Run `fn` as ONE undo step labelled `label` (an agent tool call). Every history entry `fn`
+   * records is merged; if `fn` throws, its edits are rolled back and the error is rethrown.
+   */
+  transaction<T>(label: string, fn: () => T): T {
+    this.commitLive();
+    this.cancelTool();
+    try {
+      return this.history.transaction(label, fn);
+    } finally {
+      this.pruneSelection();
+      this.render();
+      this.emit('change');
+    }
+  }
+
+  /** Insert elements (each at its own parent / position) as one undo step and select `select`. */
+  insertNodes(items: { el: Element; parent: Node; before: Node | null }[], label: string, select: Element[] = []): void {
+    if (!items.length) return;
+    this.history.mutate(label, items.map((it): MutateOp => ({ type: 'insert', ...it })));
+    this.selectElements(select);
+    this.lastChanged = new Map(items.map((it) => [it.el, new Set(Array.from(it.el.attributes).map((a) => a.name))]));
+  }
+
+  /** Remove elements as one undo step. */
+  removeNodes(els: Element[], label: string): void {
+    const list = els.filter((e) => e.isConnected && e !== this.doc);
+    if (!list.length) return;
+    this.history.mutate(label, list.map((el): MutateOp => ({ type: 'remove', el })));
+    this.pruneSelection();
+    this.render();
+    this.emit('change');
+  }
+
+  /**
+   * Select elements, entering their common parent (like clicking them in the layers panel).
+   * Definition content that does not render by itself is skipped.
+   */
+  selectElements(els: Element[]): void {
+    const doc = this.doc;
+    if (!doc) return;
+    const list = els.filter((e) => e.isConnected && e !== doc && doc.contains(e) && !isDefinitionContent(e));
+    const parent = list[0]?.parentElement;
+    if (parent && list.every((e) => e.parentElement === parent) && !this.defEdit) this.scope = parent;
+    this.selection = list.filter((e) => e.parentElement === (this.scope ?? doc) || this.defEdit);
+    this.selectedPoints.clear();
+    this.render();
+    this.emit('change');
   }
 
   /** Points of a selected element, for the inspector. */

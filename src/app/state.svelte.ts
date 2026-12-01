@@ -7,6 +7,7 @@ import { settings as numSettings } from '../engine/num';
 import type { Vec } from '../engine/model';
 import type { ToolId } from '../engine/tools';
 import { usersOf, type DefKind } from '../engine/defs';
+import type { Command } from './commands';
 
 export interface View {
   hasDoc: boolean;
@@ -43,6 +44,16 @@ function readTheme(): 'system' | 'light' | 'dark' {
   }
 }
 
+function readAgentsAllowed(): boolean {
+  try { return localStorage.getItem('curve.agents') !== 'off'; } catch { return true; }
+}
+
+/**
+ * WebMCP state: 'off' = the host didn't enable it, 'unsupported' = the browser has no WebMCP,
+ * 'disabled' = the user turned agents off in Settings, 'on' = tools are registered.
+ */
+export type AgentStatus = 'off' | 'unsupported' | 'disabled' | 'on';
+
 export class AppState {
   readonly editor: Editor;
   /** The element the editor draws into; App places it in the layout. */
@@ -66,6 +77,16 @@ export class AppState {
   /** Pending confirmation (see confirm()). */
   confirmState = $state.raw<{ title: string; message: string; ok: string; resolve: (ok: boolean) => void } | null>(null);
   settings = $state<Settings>({ snap: true, showGrid: false, grid: 10, precision: 3 });
+
+  /** Registered user commands (set by App from src/app/commands.ts); agents run them by id. */
+  commands: Command[] = [];
+  /** WebMCP: whether agents may use Curve (Settings, persisted), the bridge state and the running tool. */
+  agentsAllowed = $state(readAgentsAllowed());
+  agentStatus = $state<AgentStatus>('off');
+  agentToolCount = $state(0);
+  agentActivity = $state<string | null>(null);
+  /** Set by the WebMCP bridge: called when the user toggles agent access. */
+  onAgentsAllowedChange?: (allowed: boolean) => void;
 
   /** Host-provided installed fonts (DAI Studio desktop); otherwise the browser API is used. */
   listFonts?: () => Promise<string[]>;
@@ -137,6 +158,12 @@ export class AppState {
   setTheme(t: 'system' | 'light' | 'dark'): void {
     this.theme = t;
     try { localStorage.setItem('curve.theme', t); } catch { /* storage unavailable */ }
+  }
+
+  setAgentsAllowed(allowed: boolean): void {
+    this.agentsAllowed = allowed;
+    try { localStorage.setItem('curve.agents', allowed ? 'on' : 'off'); } catch { /* storage unavailable */ }
+    this.onAgentsAllowedChange?.(allowed);
   }
 
   setSetting<K extends keyof Settings>(key: K, value: Settings[K]): void {
