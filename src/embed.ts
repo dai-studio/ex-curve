@@ -7,6 +7,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import App from './app/App.svelte';
 import { AppState } from './app/state.svelte';
 import { SAMPLE } from './engine/sample';
+import { modelContext, registerCurveTools, AGENT_TOOLS } from './agent/webmcp';
 
 export interface CurveSnapshot {
   svg: string;
@@ -61,6 +62,14 @@ export interface CurveCallbacks {
   onDocumentReplaced?(kind: 'new' | 'loaded'): void;
 }
 
+/** WebMCP options (see CurveMountOptions.webmcp). */
+export interface CurveWebMcpOptions {
+  /** Cross-origin agents allowed to see the tools (secure origins only). */
+  exposedTo?: string[];
+  /** Tool name prefix. Default 'curve_'. */
+  prefix?: string;
+}
+
 export interface CurveMountOptions {
   target: HTMLElement;
   /** Initial document. Omit for a blank document. */
@@ -72,6 +81,11 @@ export interface CurveMountOptions {
   noBadge?: boolean;
   /** Show the welcome screen on start. */
   welcome?: boolean;
+  /**
+   * Expose the editor to in-browser AI agents through WebMCP (document.modelContext) where the
+   * browser supports it. Off by default in embeds: a host opts in. The standalone app passes true.
+   */
+  webmcp?: boolean | CurveWebMcpOptions;
 }
 
 export type CurveSaveState = 'saving' | 'saved' | 'error';
@@ -167,6 +181,7 @@ export function mountCurve(options: CurveMountOptions): CurveHandle {
     redo: () => editor.redo(),
     zoomToFit: () => editor.zoomToFit(),
     destroy() {
+      stopAgents();
       for (const u of unsubs) u();
       unmount(app);
       state.destroy();
@@ -184,6 +199,23 @@ export function mountCurve(options: CurveMountOptions): CurveHandle {
     },
   });
   flushSync();
+
+  // WebMCP (off unless the host opts in). Settings › "Allow AI agents" starts and stops it.
+  let unregister: (() => void) | null = null;
+  const stopAgents = () => { unregister?.(); unregister = null; };
+  if (options.webmcp) {
+    const opts = typeof options.webmcp === 'object' ? options.webmcp : {};
+    const sync = (allowed: boolean) => {
+      stopAgents();
+      if (!modelContext()) { state.agentStatus = 'unsupported'; return; }
+      if (!allowed) { state.agentStatus = 'disabled'; return; }
+      unregister = registerCurveTools({ state, editor, handle }, opts);
+      state.agentStatus = 'on';
+      state.agentToolCount = AGENT_TOOLS.length;
+    };
+    state.onAgentsAllowedChange = sync;
+    sync(state.agentsAllowed);
+  }
 
   if (options.svg !== undefined) handle.load(options.svg, options.displayName);
   else handle.newDocument();
