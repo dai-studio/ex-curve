@@ -11,6 +11,8 @@
         <dai:taskTypeEntry type="dai.types.software.component" stepType="component" description="A UI or software component — its type, props/interface, and usage description. Use it to document your component library, design system elements, or reusable building blocks." />
         <dai:taskTypeEntry type="dai.types.product.feature" stepType="feature" description="A discrete product capability that delivers value to users. The core unit of product delivery — sits above user stories and below epics in the agile hierarchy." />
         <dai:taskTypeEntry type="dai.types.ai.rule" stepType="rule" description="A constraint, policy, or business rule the AI must respect and enforce throughout the workflow. Scope, priority, and enforcement level determine how strictly it applies." />
+        <dai:taskTypeEntry type="dai.types.software.decision" stepType="" description="A technical or architecture decision record (ADR): the context, the options considered, the decision and its consequences. For business decisions use Business → Decision." />
+        <dai:taskTypeEntry type="dai.types.business.risk-item" stepType="risk" description="A potential threat or uncertainty that could negatively affect the project or outcome. Tracks probability, impact, and mitigation." />
       </dai:workflowMeta>
     </bpmn:extensionElements>
     <bpmn:startEvent id="StartEvent_1" name="Element selected" dai:notes="User clicks a shape on the canvas." />
@@ -204,16 +206,16 @@
     <bpmn:sequenceFlow id="flow_e56j8811" name="anchor / control / parameter / move" sourceRef="Gateway_1" targetRef="task_14hp2za3" />
     <bpmn:sequenceFlow id="flow_mxvnkgmi" sourceRef="Task_4" targetRef="task_14hp2za3" />
     <bpmn:sequenceFlow id="flow_s8qz3roz" sourceRef="task_14hp2za3" targetRef="Task_5" />
-    <bpmn:subProcess id="task_r9a7jb2m" name="Curve v1 — standalone app" dai:type="dai.types.product.roadmap" dai:stepType="roadmap" dai:notes="v1 feature-complete (M0–M5). Static web app (no backend), Svelte 5 + Vite 8 shell over the framework-free engine; npm run build → dist/ (user deploys). npm run build:embed → dist-embed/curve-editor.{js,css,d.ts} for DAI Studio. Same mountCurve() contract for both.">
+    <bpmn:subProcess id="task_r9a7jb2m" name="Curve v1 — standalone app" dai:type="dai.types.product.roadmap" dai:stepType="roadmap" dai:notes="v1 feature-complete (M0–M5). Static web app (no backend), Svelte 5 + Vite 8 shell over the framework-free engine; npm run build → dist/ (user deploys). npm run build:embed → dist-embed/curve-editor.{js,css,d.ts} for host applications. Same mountCurve() contract for both.">
       <bpmn:extensionElements>
         <dai:fields>
           <dai:field key="horizon">v1</dai:field>
           <dai:field key="status">active</dai:field>
-          <dai:field key="theme">Showcase app: Built with DAI Studio; later the SVG editor inside DAI Studio</dai:field>
+          <dai:field key="theme">Showcase app; later embedded as the SVG editor in host applications</dai:field>
         </dai:fields>
       </bpmn:extensionElements>
       <bpmn:subProcess id="task_lgb80rr1" name="M0 · Shell &#38; engine API" dai:type="dai.types.product.epic" dai:stepType="epic" dai:status="complete" dai:goal="Restructure into src/engine (framework-free) + src/app (Svelte) + src/embed.ts without changing editing behaviour.">
-        <bpmn:task id="task_7qkacvrx" name="mountCurve / CurveHandle" dai:type="dai.types.software.component" dai:stepType="component" dai:notes="src/embed.ts. mountCurve({target, svg, displayName, host, callbacks, noBadge}) → CurveHandle {load, getSvg, getSnapshot → {svg, revision}, isDirty, markDirty, setSaveState, setDisplayName, undo, redo, zoomToFit, destroy}. Callbacks: onReady, onLoadError, onDirtyChange, onSave, onSaveAs, onOpen, onNew, onDocMetaChange. Mirrors DAI Studio&#39;s mountEditor/EditorHandle; the host owns file I/O." />
+        <bpmn:task id="task_7qkacvrx" name="mountCurve / CurveHandle" dai:type="dai.types.software.component" dai:stepType="component" dai:notes="src/embed.ts. mountCurve({target, svg, displayName, host, callbacks, noBadge}) → CurveHandle {load, getSvg, getSnapshot → {svg, revision}, isDirty, markDirty, setSaveState, setDisplayName, undo, redo, zoomToFit, destroy}. Callbacks: onReady, onLoadError, onDirtyChange, onSave, onSaveAs, onOpen, onNew, onDocMetaChange. Follows a mountEditor/EditorHandle-style contract; the host owns file I/O." />
         <bpmn:task id="task_3o2x4luo" name="Editor events" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Editor extends Emitter: change, doc(stateId), dirty, status, pointer, menu. destroy() removes all listeners." dai:valueStatement="Any shell can follow the engine without polling." />
         <bpmn:task id="task_rhj1jy8d" name="Dirty tracking" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Each history entry has an id; stateId = newest applied entry (0 = as loaded). dirty = stateId ≠ savedStateId, so undoing back to the saved state is clean." dai:valueStatement="The app knows exactly when there are unsaved changes." />
         <bpmn:task id="task_uctktelv" name="Document size" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="newDocument(w, h); setDocSize(w, h) is one undo step writing width/height and scaling viewBox with the size (canvas resize, not content scale)." />
@@ -253,7 +255,169 @@
         <bpmn:task id="task_e28o9n2g" name="Built with DAI Studio" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Badge in the top bar and welcome screen linking to dai.studio; About dialog points to design.dai. Hidden with noBadge when embedded." />
         <bpmn:task id="task_artfzb74" name="PWA &#38; accessibility" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="manifest.webmanifest with SVG + PNG + maskable icons and file_handlers for .svg (Launch Queue opens them); light / dark / system theme (persisted); roles and labels on menus, tool rail (roving focus), tabs, layers tree, palette (combobox/listbox) and dialogs." />
         <bpmn:task id="task_i32o1v6z" name="Embed smoke test" dai:type="dai.types.software.test" dai:stepType="test" dai:notes="npm run build:embed, then open /test/embed.html on the dev server: mounts dist-embed/curve-editor.js into a plain page and checks ready, load (with sanitising), noBadge, host-dependent buttons, dirty tracking and destroy. Prints PASS/FAIL." />
-        <bpmn:task id="task_drywim11" name="Zoom navigator" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Ported from DAI Studio&#39;s ZoomNavigator: always-open card in the canvas&#39;s bottom-left with a minimap of the page and document (re-rendered as an image after changes) and the current view box — drag the box to pan, click the map to jump — plus a log-scale zoom slider (5 %–6400 %; % in its tooltip). The slider and ⌘+ / ⌘− zoom with the selection centred, else centred on the SVG document&#39;s centre; wheel and pinch zoom at the pointer. Replaces the top-bar zoom − / % / + controls." />
+        <bpmn:task id="task_drywim11" name="Zoom navigator" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Always-open card in the canvas&#39;s bottom-left with a minimap of the page and document (re-rendered as an image after changes) and the current view box — drag the box to pan, click the map to jump — plus a log-scale zoom slider (5 %–6400 %; % in its tooltip). The slider and ⌘+ / ⌘− zoom with the selection centred, else centred on the SVG document&#39;s centre; wheel and pinch zoom at the pointer. Replaces the top-bar zoom − / % / + controls." />
+      </bpmn:subProcess>
+    </bpmn:subProcess>
+    <bpmn:subProcess id="task_odbppo84" name="Curve v1.1 — WebMCP" dai:type="dai.types.product.roadmap" dai:stepType="roadmap" dai:notes="Expose Curve&#39;s editor to in-browser AI agents through WebMCP (document.modelContext.registerTool). Agents read the document, create every SVG element type, edit through the same adapters, history and sanitiser as the user, and every agent edit shows live on the canvas as one undo step. No backend: tools run in the page, in the user&#39;s browser, on the user&#39;s document.">
+      <bpmn:extensionElements>
+        <dai:fields>
+          <dai:field key="horizon">v1.1</dai:field>
+          <dai:field key="status">active</dai:field>
+          <dai:field key="theme">Curve as an agent-operable SVG editor (WebMCP)</dai:field>
+        </dai:fields>
+      </bpmn:extensionElements>
+      <bpmn:subProcess id="task_4g2w5hua" name="W0 · WebMCP foundations" dai:type="dai.types.product.epic" dai:stepType="epic" dai:status="complete" dai:goal="A framework-free bridge that registers Curve&#39;s tools with document.modelContext when available, routes every call through one validated path, and unregisters cleanly on destroy().">
+        <bpmn:task id="task_xxvw6dta" name="WebMCP API" dai:type="dai.types.ai.context" dai:stepType="context" dai:notes="Reference for the browser API Curve targets." dai:source="url" dai:format="markdown" dai:scope="global" dai:content="Spec: https://webmachinelearning.github.io/webmcp/ (W3C CG draft). Chrome docs: https://developer.chrome.com/docs/ai/webmcp/imperative-api&#10;&#10;- await document.modelContext.registerTool({ name, title?, description, inputSchema, outputSchema? (Chrome 159+), annotations?, execute(input, { signal }) }, { signal, exposedTo? })&#10;- name: 1–128 chars of [A-Za-z0-9_.-].&#10;- Unregister by aborting the AbortSignal passed in options (Chrome 153+: without cancelling in-flight calls). No unregisterTool/provideContext.&#10;- execute returns any JSON-serialisable value; a rejection becomes an OperationError for the agent.&#10;- The browser does NOT validate input against inputSchema or apply defaults: the page must.&#10;- annotations: readOnlyHint, untrustedContentHint, consequentialHint (browser may require user confirmation), debugging (Chrome 156+).&#10;- Cross-origin iframes need allow=&#34;tools&#34; from the embedder plus exposedTo from the provider.&#10;- Availability: Chrome early preview behind a flag (146), origin trial through Chrome 156. API still changing (older drafts used navigator.modelContext).&#10;- Types: npm webmcp-types.&#10;- Declarative form API (toolname/tooldescription) exists but is not used: Curve has no forms worth exposing." />
+        <bpmn:task id="task_n69dtzkn" name="Where the bridge lives" dai:type="dai.types.software.decision" dai:status="accepted" dai:context="Tools must work in the standalone app and optionally in embeds (a host may run its own agent integration and not want duplicate tools)." dai:decision="C. src/agent/webmcp.ts owns registration; tools call the Editor and AppState APIs, never the DOM directly. mountCurve gains option webmcp?: boolean | { exposedTo?: string[]; prefix?: string }. WebMCP is OFF by default in embeds: a host must pass webmcp to enable it. The standalone app (main.ts) passes true." dai:consequences="One registration path for both builds; the embed .d.ts documents the option; each host decides.">
+          <bpmn:extensionElements>
+            <dai:fields>
+              <dai:field key="options">A) Inside App.svelte. B) src/engine (framework-free) only. C) New src/agent/ module wired from mountCurve.</dai:field>
+              <dai:field key="decidedOn">2026-11-30</dai:field>
+              <dai:field key="deciders">Ted Patrick</dai:field>
+            </dai:fields>
+          </bpmn:extensionElements>
+        </bpmn:task>
+        <bpmn:task id="task_dvlsw4oz" name="Tool granularity" dai:type="dai.types.software.decision" dai:status="proposed" dai:context="Curve has ~60 registered commands plus adapter-level point editing. Too many tools dilutes agent tool choice; too few forces agents to write raw SVG." dai:decision="C. ~20 semantic tools (read, create, edit, arrange, view) with typed schemas; run_command exposes the rest of the command registry as an enum." dai:consequences="Adding a command to src/app/commands.ts makes it agent-callable with no extra work (rule: Command registry); file and dialog commands are excluded by a flag on Command.">
+          <bpmn:extensionElements>
+            <dai:fields>
+              <dai:field key="options">A) One tool per command. B) Raw-SVG only (get_svg / replace_svg). C) Semantic document tools + one run_command tool generated from the command registry.</dai:field>
+            </dai:fields>
+          </bpmn:extensionElements>
+        </bpmn:task>
+        <bpmn:task id="task_n7iwc883" name="Element references" dai:type="dai.types.software.decision" dai:status="proposed" dai:context="Agents must address elements across calls; many SVG elements have no id, and rule &#39;Write native attributes&#39; forbids adding ids the user did not ask for." dai:decision="C, plus the element&#39;s own id when it has one. Tools accept ref (&#34;e12&#34;) or id (&#34;#logo&#34;); results always return both. Refs are stable for the page session and invalidated by load/new." dai:consequences="No document pollution; agents must re-list after a document replacement (tools return an error naming the stale ref).">
+          <bpmn:extensionElements>
+            <dai:fields>
+              <dai:field key="options">A) Write id attributes. B) CSS selectors. C) Curve's existing ephemeral refs (model.ts elementId(): WeakMap → e1, e2 …).</dai:field>
+            </dai:fields>
+          </bpmn:extensionElements>
+        </bpmn:task>
+        <bpmn:task id="task_6k7i3fdn" name="WebMCP bridge" dai:type="dai.types.software.component" dai:stepType="component" dai:notes="src/agent/webmcp.ts. registerCurveTools(ctx, opts) → unregister. Feature-detects document.modelContext; registers 21 tools with one AbortController. runTool(): accepts object or JSON-string input, validates against the tool schema (src/agent/schema.ts), runs mutating tools inside Editor.transaction(&#39;Agent: &#60;title&#62;&#39;) — one undo step, rolled back on error — refreshes the app and returns JSON. InputErrors go back to the agent; anything else is also logged." dai:componentType="service" dai:propsInterface="interface CurveWebMcpOptions {&#10;  exposedTo?: string[];   // cross-origin agents (secure origins only)&#10;  prefix?: string;        // tool name prefix, default &#39;curve_&#39;&#10;}&#10;function registerCurveTools(state: AppState, handle: CurveHandle, opts?: CurveWebMcpOptions): () =&#62; void;" />
+        <bpmn:task id="task_0tp63g2x" name="AgentTool" dai:type="dai.types.software.model" dai:stepType="model" dai:notes="interface AgentTool&#60;I, O&#62; {&#10;  name: string;            // snake_case, prefixed curve_&#10;  title: string;&#10;  description: string;     // what, when to use, what it returns&#10;  inputSchema: JSONSchema; // also used by the in-page validator&#10;  annotations?: { readOnlyHint?: boolean; untrustedContentHint?: boolean; consequentialHint?: boolean };&#10;  run(input: I, ctx: { state: AppState; editor: Editor; signal: AbortSignal }): O | Promise&#60;O&#62;;&#10;}" dai:modelFormat="typescript" />
+        <bpmn:task id="task_oprct2i5" name="webmcp-types" dai:type="dai.types.software.component" dai:stepType="component" dai:notes="Not added as a dependency: src/agent/types.ts pins the subset Curve uses (document.modelContext.registerTool, annotations, signal / exposedTo) so API churn breaks the build in one place." dai:componentType="library" />
+      </bpmn:subProcess>
+      <bpmn:subProcess id="task_44lwt48m" name="Agent tool call" dai:notes="How every WebMCP tool call runs.">
+        <bpmn:startEvent id="event_kmq890e3" name="Agent calls a Curve tool" dai:notes="Browser invokes execute(input, { signal }).">
+          <bpmn:outgoing>flow_48kmjlog</bpmn:outgoing>
+        </bpmn:startEvent>
+        <bpmn:task id="task_v94gv26q" name="Validate input" dai:notes="Check against inputSchema; apply defaults; enforce length limits (svg ≤ 1 MB, text ≤ 10k chars). The browser does not do this.">
+          <bpmn:incoming>flow_48kmjlog</bpmn:incoming>
+          <bpmn:outgoing>flow_syp591br</bpmn:outgoing>
+        </bpmn:task>
+        <bpmn:sequenceFlow id="flow_48kmjlog" sourceRef="event_kmq890e3" targetRef="task_v94gv26q" />
+        <bpmn:exclusiveGateway id="gateway_b46hcyo9" name="Valid?">
+          <bpmn:incoming>flow_syp591br</bpmn:incoming>
+          <bpmn:outgoing>flow_75xk65x4</bpmn:outgoing>
+          <bpmn:outgoing>flow_bby2m695</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:sequenceFlow id="flow_syp591br" sourceRef="task_v94gv26q" targetRef="gateway_b46hcyo9" />
+        <bpmn:endEvent id="event_gjqhkv78" name="Return error" dai:notes="Throw Error(&#39;…&#39;) naming the field and the fix; the agent sees an OperationError.">
+          <bpmn:incoming>flow_75xk65x4</bpmn:incoming>
+        </bpmn:endEvent>
+        <bpmn:task id="task_6838nksa" name="Resolve refs &#38; scope" dai:notes="ref / #id → Element via the ref map; reject stale refs, locked or hidden targets (unless the tool says otherwise), and definition-only elements outside &#60;defs&#62;.">
+          <bpmn:incoming>flow_bby2m695</bpmn:incoming>
+          <bpmn:outgoing>flow_rhpi1doe</bpmn:outgoing>
+        </bpmn:task>
+        <bpmn:task id="task_l2zp6ejk" name="Apply through Editor" dai:notes="Use the same Editor / adapter / History calls as the UI (applyPatches, History.mutate, setStyle, setBox …) with label &#39;Agent: &#60;tool&#62;&#39;. One tool call = one undo step.">
+          <bpmn:incoming>flow_rhpi1doe</bpmn:incoming>
+          <bpmn:outgoing>flow_vlcpzw0b</bpmn:outgoing>
+        </bpmn:task>
+        <bpmn:task id="task_vlzcus9o" name="Show on canvas" dai:notes="render(); select the created / changed elements; status bar shows &#39;Agent: &#60;title&#62;&#39; and a brief highlight, so the user sees what changed.">
+          <bpmn:incoming>flow_vlcpzw0b</bpmn:incoming>
+          <bpmn:outgoing>flow_cjeet7zl</bpmn:outgoing>
+        </bpmn:task>
+        <bpmn:task id="task_3pdxvsiy" name="Return result" dai:notes="JSON: refs, ids, tags, bbox and a one-line summary. Never more document text than asked for.">
+          <bpmn:incoming>flow_cjeet7zl</bpmn:incoming>
+          <bpmn:outgoing>flow_xlopr0z6</bpmn:outgoing>
+        </bpmn:task>
+        <bpmn:endEvent id="event_0qhppbi4" name="Tool done">
+          <bpmn:incoming>flow_xlopr0z6</bpmn:incoming>
+        </bpmn:endEvent>
+        <bpmn:sequenceFlow id="flow_75xk65x4" name="no" sourceRef="gateway_b46hcyo9" targetRef="event_gjqhkv78" />
+        <bpmn:sequenceFlow id="flow_bby2m695" name="yes" sourceRef="gateway_b46hcyo9" targetRef="task_6838nksa" />
+        <bpmn:sequenceFlow id="flow_rhpi1doe" sourceRef="task_6838nksa" targetRef="task_l2zp6ejk" />
+        <bpmn:sequenceFlow id="flow_vlcpzw0b" sourceRef="task_l2zp6ejk" targetRef="task_vlzcus9o" />
+        <bpmn:sequenceFlow id="flow_cjeet7zl" sourceRef="task_vlzcus9o" targetRef="task_3pdxvsiy" />
+        <bpmn:sequenceFlow id="flow_xlopr0z6" sourceRef="task_3pdxvsiy" targetRef="event_0qhppbi4" />
+      </bpmn:subProcess>
+      <bpmn:subProcess id="task_ivvkvgqo" name="W1 · Read tools" dai:type="dai.types.product.epic" dai:stepType="epic" dai:status="complete" dai:goal="Agents can understand the open document without screenshots: structure, geometry, styles and editor points. All tools here are readOnlyHint.">
+        <bpmn:task id="task_ou252ec4" name="curve_get_document" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Returns name, width, height, viewBox, dirty, canUndo/canRedo, scope (root / entered group / definition), element counts by tag, selection refs. readOnlyHint." dai:valueStatement="One call tells the agent what is open." />
+        <bpmn:task id="task_rv5p9he6" name="curve_list_elements" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Tree (or flat list with parentRef) of { ref, id?, tag, name (title/inkscape:label/id), bbox in user space, locked, hidden, childCount }. Options: root ref, depth, includeDefs. Paged above 500 elements. readOnlyHint." dai:valueStatement="Agents see the layers tree they will edit." />
+        <bpmn:task id="task_206eaabw" name="curve_get_element" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Attributes (verbatim), resolved style properties, bbox, rotation, transform, and the adapter&#39;s EditorPoint[] (id, kind, role, x, y, attr). Text content flagged untrusted. readOnlyHint + untrustedContentHint." dai:valueStatement="Exact attributes and editor points for precise edits." />
+        <bpmn:task id="task_p7qszx5c" name="curve_get_svg" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="serialize() of the whole document or one element (ref). Optional minify. readOnlyHint + untrustedContentHint (documents can contain text written to steer agents)." dai:valueStatement="Full markup when an agent needs it." />
+        <bpmn:task id="task_m8at49eh" name="curve_get_selection" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Selected element refs (and selected point ids) with tag and bbox. readOnlyHint." dai:valueStatement="&#39;Make this blue&#39; works on what the user selected." />
+      </bpmn:subProcess>
+      <bpmn:subProcess id="task_a7qik3m4" name="W2 · Create every SVG element" dai:type="dai.types.product.epic" dai:stepType="epic" dai:notes="User requirement (2026-11-30): &#39;create every SVG type with Curve WebMCP&#39;." dai:status="complete" dai:goal="An agent can create every SVG 2 element type Curve can keep after sanitising (≈60 elements across shapes, text, containers, paint servers, clipping/masking, filters, markers, symbols, links, embedded content, animation and metadata), in the right place, as one undo step.">
+        <bpmn:task id="task_6hnap444" name="Every SVG element type is creatable" dai:type="dai.types.business.requirement" dai:stepType="requirement" dai:status="implemented" dai:priority="must" dai:source="Product owner, 2026-11-30" dai:acceptanceCriteria="For every tag in the SVG element catalog, curve_create_element (or its typed shortcut) produces that element with valid attributes, placed under an allowed parent, visible in the layers panel, removable with one Undo, and present in getSvg(). The only exceptions are elements the Sanitise imports rule removes (script, and anything it strips), which the tool rejects with an explanation." />
+        <bpmn:task id="task_9othi69j" name="SVG element catalog" dai:type="dai.types.software.model" dai:stepType="model" dai:notes="Categories and tags:&#10;- Basic shapes: rect, circle, ellipse, line, polyline, polygon, path&#10;- Text: text, tspan, textPath&#10;- Containers &#38; structure: g, svg (nested), defs, symbol, use, a, switch, view&#10;- Embedded: image, foreignObject (HTML content sanitised)&#10;- Paint servers: linearGradient, radialGradient, stop, pattern&#10;- Clipping &#38; masking: clipPath, mask&#10;- Markers: marker&#10;- Filters: filter, feBlend, feColorMatrix, feComponentTransfer, feFuncR, feFuncG, feFuncB, feFuncA, feComposite, feConvolveMatrix, feDiffuseLighting, feSpecularLighting, feDistantLight, fePointLight, feSpotLight, feDisplacementMap, feDropShadow, feFlood, feGaussianBlur, feImage, feMerge, feMergeNode, feMorphology, feOffset, feTile, feTurbulence&#10;- Animation: animate, animateMotion, animateTransform, set, mpath (sanitiser still strips ones targeting href / on*)&#10;- Descriptive &#38; style: title, desc, metadata, style (@import stripped)&#10;- Rejected: script (Sanitise imports)" dai:modelFormat="typescript" />
+        <bpmn:task id="task_xq4l6hpp" name="curve_create_element" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Input: { tag (enum from catalog), attributes?, text?, children?: same shape (recursive, max depth 8, max 500 nodes), parent? (ref; default: current scope, or &#60;defs&#62; for definition-only tags, creating &#60;defs&#62; if missing), before? (ref) }. Validates tag/parent combinations from the catalog, runs the result through sanitize(), inserts with History.mutate as one step, returns refs for every created node. A gradient with stops, a filter with its primitives, or text with tspans is one call." dai:valueStatement="One tool covers every element type, including nested structures." />
+        <bpmn:task id="task_iz7dvbzk" name="curve_draw_shape" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Typed shortcut for rect, circle, ellipse, line, polyline, polygon, star (→ polygon), path: geometry fields per kind plus fill, stroke, strokeWidth, opacity, rotation. Uses the same default style and &#39;Insert into scope&#39; as the shape tools; output matches what the UI tool would draw." dai:valueStatement="The common case (a shape with fill and stroke) needs no SVG knowledge." />
+        <bpmn:task id="task_b4ttsqgz" name="curve_add_text" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="text, x, y, fontFamily, fontSize, fontWeight, anchor, fill; optional spans [{text, style}] → tspan; optional pathRef → textPath (href to a path, given an id if it has none — the one case an id is written, because the reference needs it)." dai:valueStatement="Text with real fonts, not outlines." />
+        <bpmn:task id="task_u1267ocs" name="curve_create_paint" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="linear | radial gradient (stops [{offset, color, opacity}], units, spread, transform) or pattern (from child elements). Placed in &#60;defs&#62; with a unique id; optional applyTo: [{ref, property: fill|stroke}] writes url(#id) through setStyle (rule: Edit style where defined)." dai:valueStatement="Gradients and patterns in one call, applied where asked." />
+        <bpmn:task id="task_7m4jbo2c" name="curve_create_effect" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="kind: clipPath | mask | marker | filter. clipPath/mask take content (refs to move or element specs to create); marker takes content + refX/refY/orient/size; filter takes a primitive list or a preset (drop shadow, blur, glow, noise). Applies via clip-path / mask / marker-start|mid|end / filter on target refs. One undo step for create + apply." dai:valueStatement="Clip paths, masks, markers and filters without hand-writing defs." />
+        <bpmn:task id="task_b4480pg3" name="curve_insert_svg" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Same path as Paste: parse, sanitize(), id de-duplication, insert into scope (or parent), one undo step. Returns created refs and the sanitiser report so the agent knows what was removed." dai:valueStatement="Agents that already write SVG can paste it in." />
+        <bpmn:task id="task_gv6w7tis" name="curve_create_symbol / use" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Create a &#60;symbol&#62; from existing refs or element specs (in &#60;defs&#62;, with viewBox from content bounds), and/or place &#60;use href&#62; instances at x/y/size. Works with &#39;Edit symbols &#38; definitions&#39;." dai:valueStatement="Reusable symbols and instances." />
+        <bpmn:task id="task_bt0fbg74" name="Definition-only elements live in defs" dai:type="dai.types.ai.rule" dai:stepType="rule" dai:notes="Paint servers, clipPath, mask, marker, filter, symbol and their children are created inside &#60;defs&#62; (one per document, created on demand), never in the drawing. Elements that render are created in the current scope." dai:scope="local" dai:rulePriority="high" dai:enforcement="hard" />
+        <bpmn:task id="task_7dvzoktn" name="Create every catalog element" dai:type="dai.types.software.test" dai:stepType="test" dai:notes="Generated from svgCatalog.ts so new tags are covered automatically." dai:testType="unit" dai:testStatus="passing" dai:testSteps="For each tag: call curve_create_element with its minimal valid spec under an allowed parent (via a fake document.modelContext in vitest/jsdom); serialise; undo; redo.">
+          <bpmn:extensionElements>
+            <dai:fields>
+              <dai:field key="expectedResult">Element present once with the given attributes and parent; getSvg() contains it; undo removes exactly it (and an auto-created &lt;defs&gt; if any); redo restores it. script is rejected with a sanitiser explanation.</dai:field>
+              <dai:field key="actualResult">63 catalog elements: each created, found in getSvg(), removed by one undo and restored by redo; script rejected (test/webmcp.test.ts).</dai:field>
+            </dai:fields>
+          </bpmn:extensionElements>
+        </bpmn:task>
+        <bpmn:task id="task_g0ok1hia" name="Nested structures in one step" dai:type="dai.types.software.test" dai:stepType="test" dai:testType="unit" dai:testStatus="passing" dai:testSteps="Create a radialGradient with 3 stops applied to a rect; a filter with feGaussianBlur+feOffset+feMerge applied to a group; text with two tspans and a textPath.">
+          <bpmn:extensionElements>
+            <dai:fields>
+              <dai:field key="expectedResult">Each is one history entry; references resolve (url(#…), href); rendering matches a hand-written fixture.</dai:field>
+              <dai:field key="actualResult">Gradient + stops + apply, glow filter on a group, spans on a textPath, marker, clipPath from existing elements, symbol with instances, sanitised insert_svg: each one undo step.</dai:field>
+            </dai:fields>
+          </bpmn:extensionElements>
+        </bpmn:task>
+      </bpmn:subProcess>
+      <bpmn:subProcess id="task_4bcurny8" name="W3 · Edit &#38; arrange tools" dai:type="dai.types.product.epic" dai:stepType="epic" dai:status="complete" dai:goal="Agents edit existing elements through the same adapters and rules as the user, so the SVG stays clean.">
+        <bpmn:task id="task_yqtpjc33" name="curve_set_attributes" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="{ref, set: {name: value|null}}. Attribute names checked against the sanitiser (no on*, no javascript:/data:text/html hrefs). One AttributePatch entry. Geometry attributes are written verbatim; numbers formatted by Numeric precision." dai:valueStatement="Precise edits to any attribute." />
+        <bpmn:task id="task_hs2psgq8" name="curve_set_style" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="{refs, properties} through Editor.setStyle (writes where already defined: style declaration or presentation attribute)." dai:valueStatement="Fill, stroke, opacity, fonts on many elements at once." />
+        <bpmn:task id="task_o2gb5129" name="curve_transform" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="{refs, moveBy | moveTo | box {x,y,width,height} | rotate (deg, pivot)} via adapter translate/resize and setBox/setRotation, so rects keep x/y/width/height rather than gaining transforms." dai:valueStatement="Move, resize, rotate like the bounding box." />
+        <bpmn:task id="task_1h3fugkf" name="curve_edit_points" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="{ref, moves: [{pointId, x, y}], insert?: [ghostId], delete?: [pointIds], nodeType?: corner|smooth|symmetric}. Uses dragPoint / insertPoint / deletePoint / movePoints from the ShapeAdapter, so path commands, relative/absolute form and constraints are preserved (rule: Write native attributes)." dai:valueStatement="Agents edit shapes the Curve way: through editor points." />
+        <bpmn:task id="task_85u5gyhz" name="curve_arrange" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="op: forward | backward | front | back | group | ungroup | duplicate | delete | align (left…bottom, toPage) | distribute (x|y) | flip (x|y) | lock | hide | convert (path|ellipse), on refs. Each op is the existing Editor method; one undo step." dai:valueStatement="Layout operations without pixel maths." />
+        <bpmn:task id="task_h3w6zf6m" name="curve_select" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="Select refs (and optionally scroll / zoom to them). Changes view only; no history entry." dai:valueStatement="Agents can show the user what they mean." />
+      </bpmn:subProcess>
+      <bpmn:subProcess id="task_eub9p6yt" name="W4 · Commands, view &#38; rollout" dai:type="dai.types.product.epic" dai:stepType="epic" dai:status="active" dai:goal="Remaining commands via the registry, user control and visibility, shipping behind the Chrome origin trial, and tests.">
+        <bpmn:task id="task_i3eoxo7z" name="curve_run_command" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="curve_list_commands returns id, label, enabled. curve_run_command {id} runs commands whose agent flag is not false. Excluded: open, save, save-as, export, new (file pickers need a user gesture), palette, dialogs, theme. Undo / redo / zoom-to-fit / snapping included." dai:valueStatement="Every registered command is agent-callable for free." />
+        <bpmn:task id="task_ovnt3y0e" name="curve_new_document" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="{width, height, name?} → handle.newDocument. consequentialHint: true. Rejects when the document is dirty unless discardChanges: true is passed (the browser can then ask the user to confirm)." dai:valueStatement="Start from a blank page of a given size." />
+        <bpmn:task id="task_wwgoynlm" name="Agent activity &#38; control" dai:type="dai.types.product.feature" dai:stepType="feature" dai:notes="Built: status bar &#39;Agents on&#39; / &#39;Agent: &#60;tool&#62;…&#39; indicator, the agent edit&#39;s elements are selected, Settings › &#39;Allow AI agents (WebMCP)&#39; (persisted; off aborts registration). Not yet: a brief highlight of changed elements beyond selection, and listing the tools in Help › About." dai:status="in-progress" dai:acceptanceCriteria="Status bar shows &#39;Agent: &#60;tool title&#62;&#39; while a call runs and briefly highlights changed elements. Settings › &#39;Allow AI agents (WebMCP)&#39; toggle, persisted, default on in the standalone app; turning it off aborts the registration. Help › About lists the registered tools." dai:valueStatement="The user always sees and can stop what an agent does." />
+        <bpmn:task id="task_pdynp2vs" name="Mount option &#38; embed" dai:type="dai.types.product.feature" dai:stepType="feature" dai:status="shipped" dai:acceptanceCriteria="CurveMountOptions.webmcp?: boolean | CurveWebMcpOptions (default false). main.ts passes true. CurveHandle.destroy() unregisters. Documented in README › Embedding and curve-editor.d.ts." dai:valueStatement="Hosts opt in per embed." />
+        <bpmn:task id="task_pahsatzy" name="Origin trial &#38; flag" dai:type="dai.types.product.feature" dai:stepType="feature" dai:notes="Built: main.ts injects &#60;meta http-equiv=&#34;origin-trial&#34;&#62; from VITE_WEBMCP_ORIGIN_TRIAL at build time; everything is a no-op when document.modelContext is absent (Settings shows &#39;unsupported&#39;). To do: register the origin for the Chrome WebMCP origin trial and set the token in the production / staging builds." dai:status="in-progress" dai:acceptanceCriteria="Origin-trial token for the production origin in index.html (&#60;meta http-equiv=&#34;origin-trial&#34;&#62;) or as an Origin-Trial header in wrangler.prod.jsonc; staging uses its own token. Dev uses chrome://flags WebMCP. Everything degrades to a no-op when document.modelContext is absent." dai:valueStatement="Works for real users in Chrome today." />
+        <bpmn:task id="task_u8zip5f9" name="Agent edits are one undo step" dai:type="dai.types.ai.rule" dai:stepType="rule" dai:notes="Every mutating tool call produces exactly one History entry labelled &#39;Agent: &#60;tool&#62;&#39;, marks the document dirty and triggers autosave like any user edit. No tool writes the DOM outside History." dai:scope="global" dai:rulePriority="critical" dai:enforcement="hard" />
+        <bpmn:task id="task_6jzaoc4p" name="Agent input is untrusted" dai:type="dai.types.ai.rule" dai:stepType="rule" dai:notes="Markup and attribute values from agents pass the same sanitize() as imports; refs are resolved, never evaluated; sizes are capped. Tools never touch files, the clipboard or network." dai:scope="global" dai:rulePriority="critical" dai:enforcement="hard" />
+        <bpmn:task id="task_r4nq1l7r" name="Document content is untrusted output" dai:type="dai.types.ai.rule" dai:stepType="rule" dai:notes="Tools that return text taken from the document (get_svg, get_element text, titles) set untrustedContentHint so agents treat it as data, not instructions." dai:scope="global" dai:rulePriority="high" dai:enforcement="hard" />
+        <bpmn:task id="task_e0o7rjz5" name="Bridge registration" dai:type="dai.types.software.test" dai:stepType="test" dai:testType="unit" dai:testStatus="passing" dai:testSteps="vitest + jsdom with a fake document.modelContext: mount with webmcp true / false; call destroy().">
+          <bpmn:extensionElements>
+            <dai:fields>
+              <dai:field key="expectedResult">All tools registered with valid names, schemas and annotations when enabled; none when disabled or when modelContext is missing; the signal is aborted on destroy().</dai:field>
+              <dai:field key="actualResult">21 tools with valid names and annotations; none when webmcp is off or modelContext is missing; Settings off/on and destroy() unregister; custom prefix and exposedTo.</dai:field>
+            </dai:fields>
+          </bpmn:extensionElements>
+        </bpmn:task>
+        <bpmn:task id="task_g2cnjc36" name="Input validation" dai:type="dai.types.software.test" dai:stepType="test" dai:testType="security" dai:testStatus="passing" dai:testSteps="Call each mutating tool with wrong types, unknown tags, stale refs, on* attributes, javascript: hrefs, oversized markup.">
+          <bpmn:extensionElements>
+            <dai:fields>
+              <dai:field key="expectedResult">Each is rejected with a specific message; no history entry; document unchanged.</dai:field>
+              <dai:field key="actualResult">13 bad inputs rejected with specific messages and no history entry; a call that fails halfway (create_paint applyTo a missing element) leaves the document unchanged.</dai:field>
+            </dai:fields>
+          </bpmn:extensionElements>
+        </bpmn:task>
+        <bpmn:task id="task_g3e9htos" name="Agent end-to-end in Chrome" dai:type="dai.types.software.test" dai:stepType="test" dai:testType="e2e" dai:testStatus="not-run" dai:testSteps="Chrome with WebMCP enabled, npm run dev; drive with an in-browser agent (or the Model Context Tool Inspector): &#39;draw a sunset with a gradient sky, a blurred sun and a star-shaped logo with a drop shadow&#39;.">
+          <bpmn:extensionElements>
+            <dai:fields>
+              <dai:field key="expectedResult">Tools appear; the drawing is built from native elements (radialGradient, filter, polygon …); each call is one Undo; Settings toggle removes the tools.</dai:field>
+              <dai:field key="actualResult">2026-11-30: run in Chrome 157 without WebMCP enabled, using an in-page stand-in for document.modelContext: all 21 tools registered and built a sunset scene (gradient sky, glowing sun, star symbol with drop shadow, text, animation) rendered correctly; undo / redo one step each; no console errors. Still to run with real WebMCP (flag or origin trial) and a real agent.</dai:field>
+            </dai:fields>
+          </bpmn:extensionElements>
+        </bpmn:task>
+        <bpmn:task id="task_a7gc2jz8" name="API churn" dai:type="dai.types.business.risk-item" dai:stepType="risk" dai:probability="high" dai:impact="medium" dai:mitigation="Isolate the API in src/agent/webmcp.ts + a local d.ts; feature-detect; track the spec and Chrome release notes (navigator → document move, OT ending at Chrome 156)." />
+        <bpmn:task id="task_gwcn0juf" name="Prompt injection via documents" dai:type="dai.types.business.risk-item" dai:stepType="risk" dai:probability="medium" dai:impact="medium" dai:mitigation="untrustedContentHint on content-returning tools; reads return structure by default and full text only on request; no tool reaches beyond the open document." />
+        <bpmn:task id="task_h6ogof1o" name="Duplicate tools inside host apps" dai:type="dai.types.business.risk-item" dai:stepType="risk" dai:probability="medium" dai:impact="low" dai:mitigation="webmcp defaults to off in embeds; a host enables it only where its own agent integration is not driving the editor." />
       </bpmn:subProcess>
     </bpmn:subProcess>
   </bpmn:process>
@@ -623,6 +787,220 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="task_fkzeybyk_di" bpmnElement="task_fkzeybyk">
         <dc:Bounds x="790" y="1890" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_odbppo84_di" bpmnElement="task_odbppo84" isExpanded="true">
+        <dc:Bounds x="110" y="2290" width="2008" height="870" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_4g2w5hua_di" bpmnElement="task_4g2w5hua" isExpanded="true">
+        <dc:Bounds x="140" y="2330" width="420" height="370" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_xxvw6dta_di" bpmnElement="task_xxvw6dta">
+        <dc:Bounds x="170" y="2370" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_n69dtzkn_di" bpmnElement="task_n69dtzkn">
+        <dc:Bounds x="300" y="2370" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_dvlsw4oz_di" bpmnElement="task_dvlsw4oz">
+        <dc:Bounds x="430" y="2370" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_n7iwc883_di" bpmnElement="task_n7iwc883">
+        <dc:Bounds x="170" y="2480" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_6k7i3fdn_di" bpmnElement="task_6k7i3fdn">
+        <dc:Bounds x="300" y="2480" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_0tp63g2x_di" bpmnElement="task_0tp63g2x">
+        <dc:Bounds x="430" y="2480" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_oprct2i5_di" bpmnElement="task_oprct2i5">
+        <dc:Bounds x="170" y="2590" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_44lwt48m_di" bpmnElement="task_44lwt48m" isExpanded="true">
+        <dc:Bounds x="1100" y="2330" width="988" height="304" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="event_kmq890e3_di" bpmnElement="event_kmq890e3">
+        <dc:Bounds x="1140" y="2414" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_v94gv26q_di" bpmnElement="task_v94gv26q">
+        <dc:Bounds x="1220" y="2394" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flow_48kmjlog_di" bpmnElement="flow_48kmjlog">
+        <di:waypoint x="1180" y="2434" />
+        <di:waypoint x="1220" y="2434" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="gateway_b46hcyo9_di" bpmnElement="gateway_b46hcyo9">
+        <dc:Bounds x="1360" y="2410" width="48" height="48" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flow_syp591br_di" bpmnElement="flow_syp591br">
+        <di:waypoint x="1320" y="2434" />
+        <di:waypoint x="1360" y="2434" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="event_gjqhkv78_di" bpmnElement="event_gjqhkv78">
+        <dc:Bounds x="1478" y="2414" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_6838nksa_di" bpmnElement="task_6838nksa">
+        <dc:Bounds x="1448" y="2514" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_l2zp6ejk_di" bpmnElement="task_l2zp6ejk">
+        <dc:Bounds x="1588" y="2514" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_vlzcus9o_di" bpmnElement="task_vlzcus9o">
+        <dc:Bounds x="1728" y="2514" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_3pdxvsiy_di" bpmnElement="task_3pdxvsiy">
+        <dc:Bounds x="1868" y="2514" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="event_0qhppbi4_di" bpmnElement="event_0qhppbi4">
+        <dc:Bounds x="2008" y="2534" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flow_75xk65x4_di" bpmnElement="flow_75xk65x4">
+        <di:waypoint x="1408" y="2434" />
+        <di:waypoint x="1478" y="2434" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_bby2m695_di" bpmnElement="flow_bby2m695">
+        <di:waypoint x="1408" y="2434" />
+        <di:waypoint x="1428" y="2434" />
+        <di:waypoint x="1428" y="2554" />
+        <di:waypoint x="1448" y="2554" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_rhpi1doe_di" bpmnElement="flow_rhpi1doe">
+        <di:waypoint x="1548" y="2554" />
+        <di:waypoint x="1588" y="2554" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_vlcpzw0b_di" bpmnElement="flow_vlcpzw0b">
+        <di:waypoint x="1688" y="2554" />
+        <di:waypoint x="1728" y="2554" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_cjeet7zl_di" bpmnElement="flow_cjeet7zl">
+        <di:waypoint x="1828" y="2554" />
+        <di:waypoint x="1868" y="2554" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_xlopr0z6_di" bpmnElement="flow_xlopr0z6">
+        <di:waypoint x="1968" y="2554" />
+        <di:waypoint x="2008" y="2554" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="task_ivvkvgqo_di" bpmnElement="task_ivvkvgqo" isExpanded="true">
+        <dc:Bounds x="620" y="2330" width="420" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_ou252ec4_di" bpmnElement="task_ou252ec4">
+        <dc:Bounds x="650" y="2370" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_rv5p9he6_di" bpmnElement="task_rv5p9he6">
+        <dc:Bounds x="780" y="2370" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_206eaabw_di" bpmnElement="task_206eaabw">
+        <dc:Bounds x="910" y="2370" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_p7qszx5c_di" bpmnElement="task_p7qszx5c">
+        <dc:Bounds x="650" y="2480" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_m8at49eh_di" bpmnElement="task_m8at49eh">
+        <dc:Bounds x="780" y="2480" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_a7qik3m4_di" bpmnElement="task_a7qik3m4" isExpanded="true">
+        <dc:Bounds x="140" y="2760" width="550" height="370" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_6hnap444_di" bpmnElement="task_6hnap444">
+        <dc:Bounds x="170" y="2800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_9othi69j_di" bpmnElement="task_9othi69j">
+        <dc:Bounds x="300" y="2800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_xq4l6hpp_di" bpmnElement="task_xq4l6hpp">
+        <dc:Bounds x="430" y="2800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_iz7dvbzk_di" bpmnElement="task_iz7dvbzk">
+        <dc:Bounds x="560" y="2800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_b4ttsqgz_di" bpmnElement="task_b4ttsqgz">
+        <dc:Bounds x="170" y="2910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_u1267ocs_di" bpmnElement="task_u1267ocs">
+        <dc:Bounds x="300" y="2910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_7m4jbo2c_di" bpmnElement="task_7m4jbo2c">
+        <dc:Bounds x="430" y="2910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_b4480pg3_di" bpmnElement="task_b4480pg3">
+        <dc:Bounds x="560" y="2910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_gv6w7tis_di" bpmnElement="task_gv6w7tis">
+        <dc:Bounds x="170" y="3020" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_bt0fbg74_di" bpmnElement="task_bt0fbg74">
+        <dc:Bounds x="300" y="3020" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_7dvzoktn_di" bpmnElement="task_7dvzoktn">
+        <dc:Bounds x="430" y="3020" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_g0ok1hia_di" bpmnElement="task_g0ok1hia">
+        <dc:Bounds x="560" y="3020" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_4bcurny8_di" bpmnElement="task_4bcurny8" isExpanded="true">
+        <dc:Bounds x="750" y="2760" width="420" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_yqtpjc33_di" bpmnElement="task_yqtpjc33">
+        <dc:Bounds x="780" y="2800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_hs2psgq8_di" bpmnElement="task_hs2psgq8">
+        <dc:Bounds x="910" y="2800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_o2gb5129_di" bpmnElement="task_o2gb5129">
+        <dc:Bounds x="1040" y="2800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_1h3fugkf_di" bpmnElement="task_1h3fugkf">
+        <dc:Bounds x="780" y="2910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_85u5gyhz_di" bpmnElement="task_85u5gyhz">
+        <dc:Bounds x="910" y="2910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_h3w6zf6m_di" bpmnElement="task_h3w6zf6m">
+        <dc:Bounds x="1040" y="2910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_eub9p6yt_di" bpmnElement="task_eub9p6yt" isExpanded="true">
+        <dc:Bounds x="1230" y="2760" width="680" height="370" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_i3eoxo7z_di" bpmnElement="task_i3eoxo7z">
+        <dc:Bounds x="1260" y="2800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_ovnt3y0e_di" bpmnElement="task_ovnt3y0e">
+        <dc:Bounds x="1390" y="2800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_wwgoynlm_di" bpmnElement="task_wwgoynlm">
+        <dc:Bounds x="1520" y="2800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_pdynp2vs_di" bpmnElement="task_pdynp2vs">
+        <dc:Bounds x="1650" y="2800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_pahsatzy_di" bpmnElement="task_pahsatzy">
+        <dc:Bounds x="1780" y="2800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_u8zip5f9_di" bpmnElement="task_u8zip5f9">
+        <dc:Bounds x="1260" y="2910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_6jzaoc4p_di" bpmnElement="task_6jzaoc4p">
+        <dc:Bounds x="1390" y="2910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_r4nq1l7r_di" bpmnElement="task_r4nq1l7r">
+        <dc:Bounds x="1520" y="2910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_e0o7rjz5_di" bpmnElement="task_e0o7rjz5">
+        <dc:Bounds x="1650" y="2910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_g2cnjc36_di" bpmnElement="task_g2cnjc36">
+        <dc:Bounds x="1780" y="2910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_g3e9htos_di" bpmnElement="task_g3e9htos">
+        <dc:Bounds x="1260" y="3020" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_a7gc2jz8_di" bpmnElement="task_a7gc2jz8">
+        <dc:Bounds x="1390" y="3020" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_gwcn0juf_di" bpmnElement="task_gwcn0juf">
+        <dc:Bounds x="1520" y="3020" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="task_h6ogof1o_di" bpmnElement="task_h6ogof1o">
+        <dc:Bounds x="1650" y="3020" width="100" height="80" />
       </bpmndi:BPMNShape>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

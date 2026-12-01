@@ -15,6 +15,7 @@ Curve is a static web app (installable as a PWA that opens `.svg` files) and an 
 - **Symbols and definitions**: edit `<symbol>`s through their `<use>` instances; inspect gradients, filters, markers and other `<defs>`.
 - **Safe import and clipboard**: copy/paste SVG between documents and apps; scripts and event handlers are stripped on import.
 - **Files and export**: open/save local files, autosave in the browser, PNG export, minified SVG.
+- **AI agents (WebMCP)**: in browsers with [WebMCP](https://webmachinelearning.github.io/webmcp/), in-browser agents can read the document, create every SVG element type and edit it through Curve's own tools. Each agent edit is one undo step; Settings › *Allow AI agents* turns it off.
 
 ## Development
 
@@ -40,6 +41,7 @@ src/
   engine/       Framework-free editor core: document model, shape adapters,
                 path parsing, tools, history, snapping, sanitizing, export
   host/         Web host: File System Access, IndexedDB autosave, drag and drop
+  agent/        WebMCP bridge, tool definitions, SVG element catalog, input validation
 test/           Vitest suites and an embed smoke test page
 public/         Static assets, PWA manifest, fonts, icons
 scripts/        icons.mjs: extracts the Tabler icons Curve uses into src/app/icons.ts
@@ -75,9 +77,29 @@ const handle = mountCurve({
 });
 ```
 
-Omitting `onSave`, `onSaveAs` or `onOpen` hides the matching command. The handle also offers `load`, `newDocument`, `getSvg`, `getSnapshot`, `undo`, `redo`, `zoomToFit` and `destroy`. See [`src/embed.ts`](src/embed.ts) for the full contract.
+Omitting `onSave`, `onSaveAs` or `onOpen` hides the matching command. Pass `webmcp: true` to let in-browser AI agents use the editor (see [WebMCP](#webmcp)). The handle also offers `load`, `newDocument`, `getSvg`, `getSnapshot`, `undo`, `redo`, `zoomToFit` and `destroy`. See [`src/embed.ts`](src/embed.ts) for the full contract.
 
 To smoke-test the build, run `npm run build:embed`, serve the project root, and open `/test/embed.html`.
+
+## WebMCP
+
+Curve registers 21 tools with `document.modelContext` (prefixed `curve_`) when the browser supports WebMCP:
+
+| Group | Tools |
+| --- | --- |
+| Read | `get_document`, `list_elements`, `get_element`, `get_svg`, `get_selection` |
+| Create | `create_element` (every SVG element type, with nested children), `draw_shape`, `add_text`, `create_paint`, `create_effect`, `insert_svg`, `create_symbol` |
+| Edit | `set_attributes`, `set_style`, `transform`, `edit_points`, `arrange`, `select` |
+| Commands | `list_commands`, `run_command`, `new_document` |
+
+- Tools address elements by Curve's session refs (`e12`) or `#id`; refs are never written into the SVG.
+- Every call is validated in the page (the browser doesn't validate against `inputSchema`), goes through the same editor, history and sanitiser as the user, and is one undo step labelled *Agent: …*. A call that fails is rolled back.
+- Tools that return document text are marked `untrustedContentHint`; `new_document` is `consequentialHint`. No tool touches files, the clipboard or the network.
+- The element catalog is [`src/agent/svgCatalog.ts`](src/agent/svgCatalog.ts); `script` is the only element that can't be created.
+
+To try it, enable WebMCP in Chrome (`chrome://flags`, search for WebMCP). For production, register for the Chrome WebMCP origin trial and build with the token: `VITE_WEBMCP_ORIGIN_TRIAL=<token> npm run build`.
+
+Embeds have WebMCP **off** by default; a host opts in with `mountCurve({ …, webmcp: true })` or `webmcp: { prefix, exposedTo }`.
 
 ## Deployment
 
