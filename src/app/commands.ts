@@ -34,6 +34,11 @@ export interface Command {
   enabled?: () => boolean;
   /** Hidden when the host does not support it (e.g. no onOpen callback). */
   available?: () => boolean;
+  /**
+   * false: not runnable by WebMCP agents (file pickers and dialogs need the user; clipboard and
+   * theme are the user's). Every other command is agent-callable through curve_run_command.
+   */
+  agent?: false;
   run: () => void;
 }
 
@@ -55,33 +60,33 @@ export function createCommands(state: AppState, cb: CurveCallbacks, handle: Curv
     mod(e) && !e.altKey && !!e.shiftKey === !!opts.shift && e.code === c;
   const sel = () => v().selection.length;
   const toolCommands: Command[] = TOOLS.map((t) => ({
-    id: `tool-${t.id}`, label: `${t.label} Tool`, keys: t.key, match: plainKey(t.key), run: () => ed.setTool(t.id),
+    id: `tool-${t.id}`, label: `${t.label} Tool`, keys: t.key, match: plainKey(t.key), run: () => ed.setTool(t.id), agent: false,
   }));
-  return [
+  const commands: Command[] = [
     ...toolCommands,
     {
-      id: 'new', label: 'New…', keys: `⌥${MOD}N`, match: (e) => mod(e) && e.altKey && e.code === 'KeyN',
+      id: 'new', agent: false, label: 'New…', keys: `⌥${MOD}N`, match: (e) => mod(e) && e.altKey && e.code === 'KeyN',
       run: async () => { if (cb.onNew) cb.onNew(); else if (await state.confirmDiscard()) state.dialog = 'new'; },
     },
     {
-      id: 'open', label: 'Open…', keys: `${MOD}O`, match: key('o'), available: () => !!cb.onOpen,
+      id: 'open', agent: false, label: 'Open…', keys: `${MOD}O`, match: key('o'), available: () => !!cb.onOpen,
       run: async () => { if (await state.confirmDiscard()) cb.onOpen?.(); },
     },
-    { id: 'export', label: 'Export…', keys: `⇧${MOD}E`, match: key('e', { shift: true }), enabled: () => v().hasDoc, run: () => { state.dialog = 'export'; } },
+    { id: 'export', agent: false, label: 'Export…', keys: `⇧${MOD}E`, match: key('e', { shift: true }), enabled: () => v().hasDoc, run: () => { state.dialog = 'export'; } },
     {
-      id: 'save', label: 'Save', keys: `${MOD}S`, match: key('s'), available: () => !!cb.onSave,
+      id: 'save', agent: false, label: 'Save', keys: `${MOD}S`, match: key('s'), available: () => !!cb.onSave,
       enabled: () => v().hasDoc, run: () => cb.onSave?.(snapshot()),
     },
     {
-      id: 'save-as', label: 'Save As…', keys: `⇧${MOD}S`, match: key('s', { shift: true }), available: () => !!cb.onSaveAs,
+      id: 'save-as', agent: false, label: 'Save As…', keys: `⇧${MOD}S`, match: key('s', { shift: true }), available: () => !!cb.onSaveAs,
       enabled: () => v().hasDoc, run: () => cb.onSaveAs?.(snapshot()),
     },
-    { id: 'sample', label: 'Open Sample', run: async () => { if (await state.confirmDiscard()) handle.load(SAMPLE, 'sample.svg'); } },
+    { id: 'sample', agent: false, label: 'Open Sample', run: async () => { if (await state.confirmDiscard()) handle.load(SAMPLE, 'sample.svg'); } },
     // Keyboard copy/cut/paste go through clipboard events (App.svelte); these serve menus.
-    { id: 'copy', label: 'Copy', keys: `${MOD}C`, enabled: () => sel() > 0, run: () => { const t = ed.copySelection(); if (t) void navigator.clipboard?.writeText(t); } },
-    { id: 'cut', label: 'Cut', keys: `${MOD}X`, enabled: () => sel() > 0, run: () => { const t = ed.copySelection(); if (t) { void navigator.clipboard?.writeText(t); ed.deleteSelection(); } } },
+    { id: 'copy', agent: false, label: 'Copy', keys: `${MOD}C`, enabled: () => sel() > 0, run: () => { const t = ed.copySelection(); if (t) void navigator.clipboard?.writeText(t); } },
+    { id: 'cut', agent: false, label: 'Cut', keys: `${MOD}X`, enabled: () => sel() > 0, run: () => { const t = ed.copySelection(); if (t) { void navigator.clipboard?.writeText(t); ed.deleteSelection(); } } },
     {
-      id: 'paste', label: 'Paste', keys: `${MOD}V`, enabled: () => v().hasDoc,
+      id: 'paste', agent: false, label: 'Paste', keys: `${MOD}V`, enabled: () => v().hasDoc,
       run: async () => {
         try { const t = await navigator.clipboard.readText(); if (!ed.paste(t)) state.status = 'The clipboard has no SVG.'; }
         catch { state.status = `Clipboard access was blocked; use ${MOD}V.`; }
@@ -124,22 +129,24 @@ export function createCommands(state: AppState, cb: CurveCallbacks, handle: Curv
     { id: 'zoom-in', label: 'Zoom In', keys: `${MOD}+`, match: (e) => mod(e) && (e.key === '+' || e.key === '='), run: () => { ed.zoomTo(ed.zoom * ZOOM_STEP); state.refresh(); } },
     { id: 'zoom-out', label: 'Zoom Out', keys: `${MOD}−`, match: (e) => mod(e) && e.key === '-', run: () => { ed.zoomTo(ed.zoom / ZOOM_STEP); state.refresh(); } },
     { id: 'fit', label: 'Zoom to Fit', keys: `${MOD}0`, match: (e) => mod(e) && e.key === '0', run: () => { ed.zoomToFit(); state.refresh(); } },
-    { id: 'source', label: 'Show Source', run: () => { state.showSource = !state.showSource; } },
+    { id: 'source', agent: false, label: 'Show Source', run: () => { state.showSource = !state.showSource; } },
     {
-      id: 'copy-source', label: 'Copy SVG Source', enabled: () => v().hasDoc,
+      id: 'copy-source', agent: false, label: 'Copy SVG Source', enabled: () => v().hasDoc,
       run: () => { navigator.clipboard?.writeText(ed.serialize()); state.status = 'Copied SVG source'; },
     },
     { id: 'unlock-all', label: 'Unlock All', enabled: () => v().hasDoc, run: () => ed.unlockAll() },
     { id: 'toggle-snap', label: 'Snapping', keys: `⇧${MOD};`, match: code('Semicolon', { shift: true }), run: () => state.setSetting('snap', !state.settings.snap) },
     { id: 'toggle-grid', label: 'Show Grid (snaps when Snapping is on)', keys: `${MOD}'`, match: code('Quote'), run: () => state.setSetting('showGrid', !state.settings.showGrid) },
-    { id: 'theme-system', label: 'Theme: System', run: () => state.setTheme('system') },
-    { id: 'theme-light', label: 'Theme: Light', run: () => state.setTheme('light') },
-    { id: 'theme-dark', label: 'Theme: Dark', run: () => state.setTheme('dark') },
-    { id: 'palette', label: 'Command Palette', keys: `${MOD}K`, match: key('k'), run: () => { state.showPalette = true; } },
-    { id: 'welcome', label: 'Welcome', run: () => { state.showWelcome = true; } },
-    { id: 'about', label: 'About Curve', run: () => { state.dialog = 'about'; } },
-    { id: 'help', label: 'Keyboard Shortcuts', keys: '?', match: (e) => e.key === '?' && !mod(e), run: () => { state.showHelp = true; } },
+    { id: 'theme-system', agent: false, label: 'Theme: System', run: () => state.setTheme('system') },
+    { id: 'theme-light', agent: false, label: 'Theme: Light', run: () => state.setTheme('light') },
+    { id: 'theme-dark', agent: false, label: 'Theme: Dark', run: () => state.setTheme('dark') },
+    { id: 'palette', agent: false, label: 'Command Palette', keys: `${MOD}K`, match: key('k'), run: () => { state.showPalette = true; } },
+    { id: 'welcome', agent: false, label: 'Welcome', run: () => { state.showWelcome = true; } },
+    { id: 'about', agent: false, label: 'About Curve', run: () => { state.dialog = 'about'; } },
+    { id: 'help', agent: false, label: 'Keyboard Shortcuts', keys: '?', match: (e) => e.key === '?' && !mod(e), run: () => { state.showHelp = true; } },
   ];
+  state.commands = commands; // WebMCP agents run commands by id (curve_run_command)
+  return commands;
 }
 
 export function commandMap(cmds: Command[]): Record<string, Command> {
