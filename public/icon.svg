@@ -1,12 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 240 240">
+  <title>Curve</title>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#4d47bd"/>
       <stop offset="1" stop-color="#753cec"/>
     </linearGradient>
+    <linearGradient id="shine" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.2"/>
+      <stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="120" fill="url(#bg)"/>
-  <path d="M106 370C168 112 344 412 406 142" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"/>
-  <circle cx="106" cy="370" r="34" fill="#fff"/>
-  <circle cx="406" cy="142" r="34" fill="#fff"/>
+  <rect width="240" height="240" rx="56" fill="url(#bg)"/>
+  <rect width="240" height="240" rx="56" fill="url(#shine)"/>
+  <path d="M50 174L80 52M190 66L160 188" stroke="#fff" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M50 174C80 52 160 188 190 66" stroke="#fff" stroke-width="20" stroke-linecap="round" fill="none"/>
+  <circle cx="80" cy="52" r="8" fill="#fff" stroke="#5b44d6" stroke-width="3"/>
+  <circle cx="160" cy="188" r="8" fill="#fff" stroke="#5b44d6" stroke-width="3"/>
+  <rect x="35" y="159" width="30" height="30" rx="6" fill="#fff" stroke="#5b44d6" stroke-width="4" transform="rotate(-32.113 50 174)"/>
+  <rect x="175" y="51" width="30" height="30" rx="6" fill="#fff" stroke="#5b44d6" stroke-width="4" transform="rotate(58.324 190 66)"/>
 </svg>
