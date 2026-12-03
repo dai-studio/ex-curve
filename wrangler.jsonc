@@ -11,7 +11,7 @@
   "compatibility_date": "2026-11-08",
 
   // The *.workers.dev URL. Set to false if only the custom domain should serve the app.
-  "workers_dev": true,
+  "workers_dev": false,
 
   // Custom domain: the dai.studio zone must be on this Cloudflare account.
   "routes": [{ "pattern": "curve.by.dai.studio", "custom_domain": true }],
