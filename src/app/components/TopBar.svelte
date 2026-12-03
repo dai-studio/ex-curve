@@ -13,15 +13,23 @@
 
 <header class="topbar">
   <div class="brand">
-    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+    <svg class="logo" viewBox="0 0 240 240" aria-hidden="true">
       <defs>
         <linearGradient id="curve-logo-g" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#4d47bd" /><stop offset="1" stop-color="#753cec" />
         </linearGradient>
+        <linearGradient id="curve-logo-shine" x1="0.5" y1="0" x2="0.5" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0.2" /><stop offset="0.55" stop-color="#fff" stop-opacity="0" />
+        </linearGradient>
       </defs>
-      <rect width="24" height="24" rx="6" fill="url(#curve-logo-g)" />
-      <path d="M5 17C8 6 16 18 19 7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" />
-      <circle cx="5" cy="17" r="1.6" fill="#fff" /><circle cx="19" cy="7" r="1.6" fill="#fff" />
+      <rect width="240" height="240" rx="56" fill="url(#curve-logo-g)" />
+      <rect width="240" height="240" rx="56" fill="url(#curve-logo-shine)" />
+      <path d="M50 174L80 52M190 66L160 188" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" />
+      <path d="M50 174C80 52 160 188 190 66" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" />
+      <circle cx="80" cy="52" r="8" fill="#fff" stroke="#5b44d6" stroke-width="3" />
+      <circle cx="160" cy="188" r="8" fill="#fff" stroke="#5b44d6" stroke-width="3" />
+      <rect x="35" y="159" width="30" height="30" rx="6" fill="#fff" stroke="#5b44d6" stroke-width="4" transform="rotate(-32.113 50 174)" />
+      <rect x="175" y="51" width="30" height="30" rx="6" fill="#fff" stroke="#5b44d6" stroke-width="4" transform="rotate(58.324 190 66)" />
     </svg>
     <span class="name">Curve</span>
   </div>
