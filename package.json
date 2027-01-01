@@ -2,6 +2,7 @@
   "name": "curve",
   "private": true,
   "version": "0.1.0",
+  "license": "BSD-2-Clause",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,8 +10,8 @@
     "check": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build:embed": "vite build -c vite.embed.config.ts && tsc -p tsconfig.embed.json && node -e \"require('fs').copyFileSync('dist-embed/types/embed.d.ts','dist-embed/curve-editor.d.ts')\"",
-    "preview:cf": "npm run build && wrangler dev -c wrangler.prod.jsonc"
+    "build:embed": "vite build -c vite.embed.config.ts && tsc -p tsconfig.embed.json && node -e \"require('fs').copyFileSync('dist-embed/types/embed.d.ts','dist-embed/curve-editor.d.ts');require('fs').copyFileSync('public/third-party-licenses.txt','dist-embed/third-party-licenses.txt')\"",
+    "preview:cf": "npm run build && wrangler dev"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
