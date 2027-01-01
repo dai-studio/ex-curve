@@ -15,7 +15,7 @@
   </p>
   <p class="links">
     <a href="https://dai.studio" onclick={link('https://dai.studio')}>dai.studio</a> ·
-    <a href="https://github.com/dai-studio/curve" onclick={link('https://github.com/dai-studio/curve')}>Source on GitHub</a>
+    <a href="https://github.com/dai-studio/ex-curve" onclick={link('https://github.com/dai-studio/ex-curve')}>Source on GitHub</a>
   </p>
   <p class="muted small">Icons: Tabler Icons (MIT). Your files stay in your browser; nothing is uploaded.</p>
   {#snippet actions()}<button type="button" class="primary" onclick={() => (app.dialog = null)}>Close</button>{/snippet}

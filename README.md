@@ -19,9 +19,11 @@ Curve is a static web app (installable as a PWA that opens `.svg` files) and an 
 
 ## Development
 
-Requires Node.js and npm.
+Requires Node.js 22.12 or later and npm.
 
 ```sh
+git clone https://github.com/dai-studio/ex-curve.git
+cd ex-curve
 npm install
 npm run dev        # Vite dev server
 npm test           # Vitest (jsdom)
@@ -56,6 +58,7 @@ scripts/        icons.mjs: extracts the Tabler icons Curve uses into src/app/ico
 | `curve-editor.js` | ES module exporting `mountCurve()` and the public types (Svelte is bundled in) |
 | `curve-editor.css` | Styles, scoped to `.curve-app` |
 | `curve-editor.d.ts` | Type declarations |
+| `third-party-licenses.txt` | Notices for the bundled Svelte and Tabler Icons; keep them with the library |
 
 The editor works only on SVG strings; the host owns all file I/O. Fonts come from the host page.
 
@@ -103,12 +106,15 @@ Embeds have WebMCP **off** by default; a host opts in with `mountCurve({ …, we
 
 ## Deployment
 
-The app is a static site served by Cloudflare Workers static assets (no Worker script). `wrangler.prod.jsonc` serves [curve.by.dai.studio](https://curve.by.dai.studio/); `wrangler.dev.jsonc` is a separate staging Worker. Both build with `npm ci && npm run build`.
+The app is a static site served by Cloudflare Workers static assets (no Worker script). [`wrangler.jsonc`](wrangler.jsonc) serves [curve.by.dai.studio](https://curve.by.dai.studio/): build with `npm ci && npm run build`, deploy with `npx wrangler deploy`. To deploy your own copy, change `name` and `routes` first.
 
 ## Credits
 
 - Icons: [Tabler Icons](https://github.com/tabler/tabler-icons) (MIT)
-- Font: [Noto Sans](https://fonts.google.com/noto/specimen/Noto+Sans) (SIL Open Font License)
+- Font: [Noto Sans](https://fonts.google.com/noto/specimen/Noto+Sans) ([SIL Open Font License](public/fonts/OFL.txt))
+- UI framework: [Svelte](https://github.com/sveltejs/svelte) (MIT)
+
+License texts for everything Curve ships are in [`public/third-party-licenses.txt`](public/third-party-licenses.txt).
 
 ## License
 

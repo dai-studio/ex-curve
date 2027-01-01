@@ -21,4 +21,4 @@ Curve runs entirely in the browser as a static web app and can be installed as a
 ## About
 
 - [DAI Studio](https://dai.studio): the AI design and planning tool Curve was specified and built with
-- [Source code](https://github.com/dai-studio/curve): the Curve repository on GitHub
+- [Source code](https://github.com/dai-studio/ex-curve): the Curve repository on GitHub

@@ -3,8 +3,7 @@
 //
 // Cloudflare Workers Builds (CI):
 //   Build command:  npm ci && npm run build
-//   Deploy command: npx wrangler deploy -c wrangler.prod.jsonc
-// Dev uses wrangler.dev.jsonc (deploy command: npx wrangler deploy -c wrangler.dev.jsonc).
+//   Deploy command: npx wrangler deploy
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "curve",
